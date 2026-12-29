@@ -1,6 +1,47 @@
-# Coding-agent workflow
-Planning package only. Do not implement until user approves phase 00. Implementation.md controls scope and state. Read PRD → HLD → evaluation → LLD → ADRs → active phase; state assumptions and stop only for genuinely blocking ambiguity. Implement one approved phase at a time, smallest change; do not alter other projects.
+<!-- agent-context-pack:v1 -->
+# AGENTS.md
 
-Before changes, inspect existing repository and callers; use graph tools and coverage if available, otherwise disclose absence and inspect source directly. Never claim graph coverage without evidence. Write meaningful fixture checks before nontrivial implementation. Keep telemetry payload-free and accounting independent of traces. Never replace unknown cost with zero.
+Entry point for AI agents and contributors. Read this first; open other files only when a branch below applies.
 
-Review gate requires requirement mapping, actual test evidence, failure handling, rollback impact, security/privacy check and learner explanation. Mark COMPLETE only after review; record commands/results in the active phase. Changes to contracts update master and affected docs/ADRs together. No deployment, paid calls, external notification or publication without authorization. No .claude specialists or commands: seven explicit phase files already provide the necessary workflow; add only when a repeated task justifies them.
+## Identity
+
+- **Project:** traced-deployment-pipeline
+- Observable reference deployment for a bounded agent with durable usage accounting, payload-free telemetry, dashboards, alerts, and failure drills.
+- Source roots: `app/`, `deploy/`, `scripts/`.
+- Tests and committed evidence are the behavioral contract; planned paths are not treated as implemented.
+
+## Working Rule
+
+Treat `docs/architecture.md` as the current map. Open source only for the specific change; use the module map before broader discovery.
+
+## Read by Branch
+
+| Branch | Read |
+|---|---|
+| Any implementation or status change | `docs/agent-rules.md` first |
+| Changing a flow, state model, or invariant | `docs/architecture.md` |
+| New capability or changed requirement | `docs/requirements.md` and its change protocol |
+| Why a constraint exists | `docs/decisions.md` |
+
+## Module Map
+
+| Path | Owns |
+|---|---|
+| `app/accounting.py`, `app/agent.py`, `app/api.py`, `app/config.py` | app responsibilities: accounting, agent, api |
+| `app/main.py`, `app/money.py`, `app/pricing.py`, `app/providers.py` | app responsibilities: main, money, pricing |
+| `app/telemetry.py`, `app/tools.py`, `deploy/fixtures/load_ledger_fixture.py`, `deploy/sink/notify_sink.py` | related source areas responsibilities: telemetry, tools, load-ledger-fixture |
+| `scripts/check_docs.py` | Context-pack drift check used by `make docs-check` and CI |
+
+## Conventions (Non-Obvious Only)
+
+- Write the failing behavior check before non-trivial implementation.
+- Preserve project status gates and evidence rules in `docs/agent-rules.md`.
+- Keep dependencies minimal; record hard-to-reverse additions in `docs/decisions.md`.
+- Update code and its affected context docs together.
+
+## Verify Ladder
+
+```bash
+python -m pytest tests/ -q
+make docs-check
+```
